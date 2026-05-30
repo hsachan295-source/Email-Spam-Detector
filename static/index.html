@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralClassification - NLP Text Classification System</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium, state-of-the-art NLP text classification dashboard using an optimized GRU recurrent neural network. Real-time predictions, visual analysis, and database logs.">
+  <meta name="author" content="Antigravity NLP Dashboard">
+  
+  <!-- Font Awesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-brain-circuit"></i>
+        </div>
+        <span class="brand-name">NeuralClass</span>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active" id="nav-dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="menu-item" id="nav-history">
+          <i class="fa-solid fa-history"></i>
+          <span>History Logs</span>
+        </a>
+        <a href="#" class="menu-item" id="nav-model-info" onclick="toggleModal('modelInfoModal')">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Model Architecture</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-status">
+        <div class="status-card">
+          <div class="status-header">
+            <span class="status-dot online"></span>
+            <span class="status-title">API Server</span>
+          </div>
+          <p class="status-desc" id="api-status-text">Simulated Backend</p>
+          <div class="status-toggle-wrapper">
+            <label class="toggle-switch">
+              <input type="checkbox" id="backend-toggle" checked>
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">Use Mock API</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon"></i>
+          <span>Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Content Container -->
+    <main class="main-content">
+      
+      <!-- Top Header Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 class="page-title">NLP Text Classification System</h1>
+          <p class="page-subtitle">Deep learning powered analysis utilizing a highly optimized GRU (Gated Recurrent Unit) model</p>
+        </div>
+        <div class="header-right">
+          <div class="model-badge">
+            <i class="fa-solid fa-microchip"></i>
+            <span>GRU_model.keras v1.0</span>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Column 1: Input Area (Left Column on Desktop) -->
+        <div class="grid-col-left">
+          
+          <!-- Text Processor Card -->
+          <section class="dashboard-card glass text-processor-card">
+            <div class="card-header">
+              <div class="card-header-title">
+                <i class="fa-solid fa-keyboard icon-purple"></i>
+                <h2>Text Processor</h2>
+              </div>
+              <span class="card-header-badge" id="word-badge">0 Words</span>
+            </div>
+            
+            <div class="card-body">
+              <div class="textarea-wrapper">
+                <textarea 
+                  id="text-input" 
+                  placeholder="Enter your text here..." 
+                  maxlength="2000"
+                  autofocus
+                ></textarea>
+                <div class="textarea-floating-actions">
+                  <button id="clear-btn" class="icon-btn" title="Clear input text" aria-label="Clear Text">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <div class="input-metadata">
+                <div class="meta-item">
+                  <span class="meta-label">Characters:</span>
+                  <span id="char-count" class="meta-val">0 / 2000</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Read Time:</span>
+                  <span id="read-time" class="meta-val">0s</span>
+                </div>
+              </div>
+              
+              <div class="button-group">
+                <button id="predict-btn" class="btn btn-primary ripple">
+                  <i class="fa-solid fa-bolt"></i>
+                  <span>Classify Text</span>
+                </button>
+                <button id="reset-btn" class="btn btn-secondary ripple">
+                  <i class="fa-solid fa-arrow-rotate-left"></i>
+                  <span>Reset Dashboard</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          
+        </div>
+        
+        <!-- Column 2: Results & Stats (Right Column on Desktop) -->
+        <div class="grid-col-right">
+          
+          <!-- Live Result Card -->
+          <section class="dashboard-card glass result-card" id="result-card-container">
+            <div class="card-header">
+              <div class="card-header-title">
+                <i class="fa-solid fa-square-poll-vertical icon-blue"></i>
+                <h2>Model Classification</h2>
+              </div>
+            </div>
+            
+            <div class="card-body relative-body">
+              
+              <!-- State 1: Beautiful Empty State -->
+              <div class="card-state active" id="state-empty">
+                <div class="empty-state-visual">
+                  <div class="neural-pulse-ring"></div>
+                  <i class="fa-solid fa-brain"></i>
+                </div>
+                <h3>Ready for Analysis</h3>
+                <p>Provide a text input in the processor panel on the left and click "Classify Text" to trigger prediction model execution.</p>
+              </div>
+              
+              <!-- State 2: Pulse Loading State -->
+              <div class="card-state" id="state-loading">
+                <div class="loading-animation-container">
+                  <div class="spinner-core"></div>
+                  <div class="pulse-wave wave-1"></div>
+                  <div class="pulse-wave wave-2"></div>
+                </div>
+                <h3>Analyzing Input Text</h3>
+                <p id="loading-subtext">Executing forward pass on GRU model layers...</p>
+                <div class="skeleton-progress">
+                  <div class="skeleton-line shimmer"></div>
+                  <div class="skeleton-line shimmer short"></div>
+                </div>
+              </div>
+              
+              <!-- State 3: Prediction Success State -->
+              <div class="card-state" id="state-success">
+                <div class="success-header">
+                  <span class="prediction-badge ripple" id="result-badge">Positive</span>
+                  <button id="copy-result-btn" class="icon-btn-pill" title="Copy Prediction Result">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                
+                <div class="success-score-section">
+                  <div class="score-circle-wrapper">
+                    <svg class="score-svg" viewBox="0 0 100 100">
+                      <circle class="score-bg-circle" cx="50" cy="50" r="42"></circle>
+                      <circle class="score-value-circle" id="score-circle" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+                    </svg>
+                    <div class="score-text">
+                      <span class="score-number" id="result-confidence-num">97%</span>
+                      <span class="score-lbl">Confidence</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="result-details">
+                  <div class="detail-row">
+                    <span class="detail-label">Predicted Class</span>
+                    <span class="detail-value text-glow" id="result-class-name">Positive</span>
+                  </div>
+                  
+                  <div class="detail-progress-wrapper">
+                    <div class="detail-progress-header">
+                      <span>Model Confidence</span>
+                      <span id="detail-progress-text">97.20%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                      <div class="progress-bar-fill" id="result-progress-fill" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- State 4: Error Handling State -->
+              <div class="card-state" id="state-error">
+                <div class="error-visual">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3>Prediction Error</h3>
+                <p id="error-message-text">Failed to establish connection with classification backend. Check network connections and active hosts.</p>
+                <button id="error-retry-btn" class="btn btn-error ripple">
+                  <i class="fa-solid fa-redo"></i>
+                  <span>Retry Classification</span>
+                </button>
+              </div>
+              
+            </div>
+          </section>
+          
+          <!-- Statistics Panel Card -->
+          <section class="dashboard-card glass stats-panel-card">
+            <div class="card-header">
+              <div class="card-header-title">
+                <i class="fa-solid fa-chart-simple icon-teal"></i>
+                <h2>Model Analytics</h2>
+              </div>
+            </div>
+            <div class="card-body stats-grid">
+              
+              <!-- Stat Item 1 -->
+              <div class="stat-card">
+                <div class="stat-icon purple">
+                  <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="stats-total">0</span>
+                  <span class="stat-label">Total Classified</span>
+                </div>
+              </div>
+              
+              <!-- Stat Item 2 -->
+              <div class="stat-card">
+                <div class="stat-icon blue">
+                  <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="stats-confidence">0%</span>
+                  <span class="stat-label">Avg. Confidence</span>
+                </div>
+              </div>
+              
+              <!-- Stat Item 3 -->
+              <div class="stat-card">
+                <div class="stat-icon teal">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value text-truncate" id="stats-last">-</span>
+                  <span class="stat-label">Last Label</span>
+                </div>
+              </div>
+              
+            </div>
+          </section>
+          
+        </div>
+        
+      </div> <!-- End Dashboard Grid -->
+      
+      <!-- History Logs Section (Full-width grid element below main components) -->
+      <section class="dashboard-card glass history-card" id="history-section-anchor">
+        <div class="card-header history-header">
+          <div class="card-header-title">
+            <i class="fa-solid fa-database icon-orange"></i>
+            <h2>Prediction Logs</h2>
+          </div>
+          
+          <div class="history-controls">
+            <div class="search-input-wrapper">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="history-search" placeholder="Search predictions...">
+            </div>
+            <button id="download-csv-btn" class="btn btn-outline-primary ripple">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="clear-history-btn" class="btn btn-outline-secondary ripple" title="Clear all logs">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>Clear Logs</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="card-body history-table-wrapper">
+          <table class="history-table" id="history-table">
+            <thead>
+              <tr>
+                <th style="width: 25%">Timestamp</th>
+                <th style="width: 45%">Input Text Snippet</th>
+                <th style="width: 15%">Label</th>
+                <th style="width: 15%">Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <!-- Content loaded via JavaScript -->
+              <tr class="empty-table-row">
+                <td colspan="4">
+                  <div class="table-empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <p>No predictions compiled in active session. Trigger classification above.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
+    </main>
+  </div>
+  
+  <!-- Success Alert Toast -->
+  <div class="toast-notification" id="copy-toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-text">Result copied to clipboard successfully!</span>
+  </div>
+  
+  <!-- Model Info Modal -->
+  <div class="modal-overlay" id="modelInfoModal">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3>GRU NLP Model Architecture</h3>
+        <button class="modal-close-btn" onclick="toggleModal('modelInfoModal')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>This web dashboard is fully configured to interface with a Gated Recurrent Unit (GRU) based neural network. Below are details about the pipeline and loaded artifacts:</p>
+        
+        <ul class="model-artifact-list">
+          <li>
+            <i class="fa-solid fa-file-code text-primary"></i>
+            <div>
+              <strong>gru_model.keras</strong>
+              <span>Trained Recurrent Neural Network model comprising Embedding, Bidirectional GRU layers, Dense layers, and a Sigmoid/Softmax activation output.</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-file-shield text-teal"></i>
+            <div>
+              <strong>tokenizer.pkl</strong>
+              <span>Serialized text pre-processor responsible for tokenizing raw text inputs and creating mapped sequences with pre-defined dictionary vocabularies.</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-tags text-purple"></i>
+            <div>
+              <strong>label_mapping.pkl</strong>
+              <span>Stores the mapping dictionary correlating the model's high-level classification integers back to human-readable strings (e.g. <code>Spam</code>/<code>Ham</code>, or <code>Positive</code>/<code>Negative</code>).</span>
+            </div>
+          </li>
+          <li>
+            <i class="fa-solid fa-sliders text-orange"></i>
+            <div>
+              <strong>config.pkl</strong>
+              <span>Maintains essential model parameters such as maximum sequence padding lengths (<code>maxlen</code>), vocabulary caps, and scaling factors.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="toggleModal('modelInfoModal')">Close Dialog</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Javascript Main Code -->
+  <script src="script.js"></script>
+</body>
+</html>

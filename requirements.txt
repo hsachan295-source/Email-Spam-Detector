@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+gradio
+tensorflow-cpu
+numpy
+pydantic
