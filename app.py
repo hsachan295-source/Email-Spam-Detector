@@ -8,7 +8,6 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import gradio as gr
 
 # Suppress TensorFlow logging warnings
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -92,12 +91,12 @@ for k, v in label_mapping.items():
 # ==========================================================================
 # FastAPI Application & Inference Services
 # ==========================================================================
-fastapi_app = FastAPI(
+app = FastAPI(
     title="NeuralClass - NLP Text Classification API",
     description="Backend model predictions endpoint wrapping Keras GRU recurrent networks."
 )
 
-fastapi_app.add_middleware(
+app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
@@ -108,7 +107,7 @@ fastapi_app.add_middleware(
 class TextRequest(BaseModel):
     text: str
 
-@fastapi_app.post("/predict")
+@app.post("/predict")
 async def predict(req: TextRequest):
     text = req.text.strip()
     if not text:
@@ -160,26 +159,15 @@ async def predict(req: TextRequest):
         raise HTTPException(status_code=500, detail=f"Inference processing error: {str(e)}")
 
 # Mount static asset layers (provides static index.html, style.css, and script.js)
-fastapi_app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
-@fastapi_app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse)
 async def serve_home():
     index_path = os.path.join("static", "index.html")
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
             return f.read()
     return "<h2>NLP Classification Dashboard</h2><p>Static files directory not resolved. Check your deployment assets folders.</p>"
-
-# ==========================================================================
-# Gradio Shell (Satisfies Hugging Face Space sdk config)
-# ==========================================================================
-demo = gr.Blocks(title="NeuralClass GRU Pipeline Host")
-with demo:
-    gr.Markdown("# NeuralClass NLP Classification API Server")
-    gr.HTML("<script>window.location.href = '/';</script>")
-
-# Mount FastAPI app directly onto Gradio
-app = gr.mount_gradio_app(fastapi_app, demo, path="/gradio")
 
 if __name__ == "__main__":
     import uvicorn

@@ -3,10 +3,8 @@ title: Gru Text Classifier
 emoji: 🐠
 colorFrom: pink
 colorTo: yellow
-sdk: gradio
-sdk_version: 6.15.2
-python_version: '3.13'
-app_file: app.py
+sdk: docker
+app_port: 7860
 pinned: false
 license: mit
 short_description: GRU based Email Spam Detection using Deep Learning
@@ -16,7 +14,7 @@ short_description: GRU based Email Spam Detection using Deep Learning
 
 Welcome to the deployment space of **NeuralClass**, a state-of-the-art NLP classification dashboard interface wrapping an optimized Gated Recurrent Unit (GRU) neural network.
 
-This application is built with a custom **HTML5/CSS3/Vanilla JS** frontend that mounts directly to a high-performance **FastAPI** Python API host. It allows you to run deep learning inference in real-time, view statistical logs, search prediction history, and download analytical data.
+This application is containerized and hosted using a custom **HTML5/CSS3/Vanilla JS** frontend that communicates directly with a high-performance **FastAPI** Python API host. It allows you to run deep learning inference in real-time, view statistical logs, search prediction history, and download analytical data.
 
 ---
 
@@ -34,10 +32,9 @@ This application is built with a custom **HTML5/CSS3/Vanilla JS** frontend that 
 
 ## 🚀 Getting Started
 
-When you launch the Space, the FastAPI server mounts:
-- The dashboard is accessible at `/`.
+When you launch the Space:
+- The custom responsive dashboard is served natively at the root `/`.
 - The direct prediction endpoint is active at `/predict`.
-- A Gradio application runs in the background at `/gradio` to satisfy Hugging Face hub routing requirements.
 
 ### Quick Test Inputs:
 - **Ham (Safe Text)**: *"Hi! Are we still meeting for lunch today? Let me know, thanks."*
