@@ -158,16 +158,8 @@ async def predict(req: TextRequest):
         print(f"Error during network inference execution: {e}")
         raise HTTPException(status_code=500, detail=f"Inference processing error: {str(e)}")
 
-# Mount static asset layers (provides static index.html, style.css, and script.js)
-app.mount("/static", StaticFiles(directory="static"), name="static")
-
-@app.get("/", response_class=HTMLResponse)
-async def serve_home():
-    index_path = os.path.join("static", "index.html")
-    if os.path.exists(index_path):
-        with open(index_path, "r", encoding="utf-8") as f:
-            return f.read()
-    return "<h2>NLP Classification Dashboard</h2><p>Static files directory not resolved. Check your deployment assets folders.</p>"
+# Mount static asset layers (provides static index.html, style.css, and script.js directly at root)
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
